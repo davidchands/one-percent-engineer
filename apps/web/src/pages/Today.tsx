@@ -1,3 +1,4 @@
+import { GeneratePanel } from "../components/Generate.tsx";
 import { LEVEL_NAMES } from "@1pe/contracts";
 import { api } from "../api.ts";
 import { Button, Card, Difficulty, ErrorNote, Label, Pill, useLoad } from "../components/ui.tsx";
@@ -31,6 +32,8 @@ export function TodayPage() {
             </p>
           )}
         </div>
+
+        <GeneratePanel />
 
         {p ? (
           <Card className="overflow-hidden">

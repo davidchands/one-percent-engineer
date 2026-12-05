@@ -1,0 +1,102 @@
+id: gen-piggy-bank-totals
+title: Your piggy bank after each week
+type: algorithm
+difficulty: 1
+sequence: 7
+context: algorithms
+skills:
+  - dsa.prefix-sums
+  - dsa.complexity
+targetLevel: 3
+objective: Build a list of running totals in one pass, the first step of prefix sums.
+lesson:
+  concept: A running total carries the answer so far, so each new step needs one addition instead of starting over
+  realWorldProblem: A fitness app shows how many kilometres you have walked in total at the end of each
+    day this week. The daily distances are stored as a list, and the app has to show a total for every day.
+  whyItExists: You could add up the list from the start for every single day, but that repeats the same
+    additions again and again. If you keep the total so far in a variable, each day is just one
+    addition on top of yesterday's total. This idea is called a prefix sum, and it is the base of many
+    faster solutions later.
+  howItWorks: "Make a variable called total that starts at 0. Go through the list once. For each number,
+    add it to total, then save the new total in the result list. After the loop, the result has one
+    entry per input number. The loop runs n times, so the work is O(n)."
+  example:
+    code: |-
+      function distanceSoFar(days) {
+        const result = [];
+        let total = 0;
+        for (const km of days) {
+          total += km;
+          result.push(total);
+        }
+        return result;
+      }
+
+      distanceSoFar([2, 5, 1]); // [2, 7, 8]
+    explanation: Start at 0. Day one adds 2, so the total is 2. Day two adds 5, so the total is 7.
+      Day three adds 1, so the total is 8. Each total was built from the one before it.
+  predict:
+    code: |-
+      let total = 0;
+      const out = [];
+      for (const n of [3, 3, 3]) {
+        out.push(total);
+        total += n;
+      }
+      console.log(out);
+    question: What does this print?
+    answer: "[ 0, 3, 6 ]"
+    why: The total is saved before the number is added, so every entry is one step behind. Whether you
+      save the total before or after adding changes the answer, so check which one the problem wants.
+  commonMistake: Saving the total before adding the current number, so every entry misses the latest
+    amount and the first entry is always 0.
+problem: |-
+  You save money in a piggy bank and write down how much you add each week.
+
+  Write `runningTotals(amounts)` and export it from solution.js. `amounts` is an array of whole numbers. Return a new array of the same length where the item at position `i` is the sum of `amounts[0]` up to and including `amounts[i]`.
+requirements:
+  - The result has the same length as the input.
+  - Item i of the result is amounts[0] + ... + amounts[i].
+  - An empty list gives an empty list.
+  - Return a new array and don't change the one you are given.
+constraints:
+  - 0 ≤ amounts.length ≤ 1,000
+  - Each value is a whole number between -1,000 and 1,000 (a negative value means money taken out).
+examples:
+  - input: runningTotals([5, 10, 20])
+    output: "[5, 15, 35]"
+  - input: runningTotals([4, -3, 2])
+    output: "[4, 1, 3]"
+    note: A negative number lowers the total.
+  - input: runningTotals([])
+    output: "[]"
+edgeCasesToConsider:
+  - An empty list?
+  - A single item?
+  - Negative numbers?
+beforeCoding:
+  - For [5, 10, 20], write down the total after week 1, week 2 and week 3. What did you use to get week 3?
+  - What single value do you need to keep as you move through the list?
+hints:
+  - Try it by hand on [5, 10, 20]. To get the second total, do you need to add up the first two numbers
+    again, or is there something you already know?
+  - Keep one variable that holds the total so far, and update it as you go through the list.
+  - For each number, first add it to the total, then save the total in the result.
+  - "Shape: const result = []; let total = 0; for (const x of amounts) { total ___; result.push(___); } return result;"
+commonMistakes:
+  - Saving the total before adding the current number, so every result is one step behind.
+  - Returning only the final total instead of a list.
+  - Changing the input array while working.
+explanationCheckpoint: Say what your total variable holds after the second number of [5, 10, 20], and
+  how many times your loop runs for a list of n numbers.
+interview:
+  pattern: dsa.prefix-sums
+  timeComplexity: O(n)
+  spaceComplexity: O(n)
+rubric:
+  - criterion: Correctness
+    description: All tests pass, including the empty list, a single item and negative numbers.
+  - criterion: Complexity
+    description: States the time and memory cost correctly and explains that the list is walked once.
+  - criterion: Explanation
+    description: Traces a small example step by step and says what the running variable holds at each step.

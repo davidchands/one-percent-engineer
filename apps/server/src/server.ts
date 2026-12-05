@@ -13,6 +13,8 @@ import { openDb } from "./db.ts";
 import { loadContent } from "./content.ts";
 import * as svc from "./services.ts";
 import * as projects from "./projects.ts";
+import { generationState, startGeneration } from "./generator.ts";
+import { recommend } from "./adaptive.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const PORT = Number(process.env.PORT ?? 4100);
@@ -59,6 +61,15 @@ export function buildApp(ctx: svc.Ctx) {
   app.post("/api/attempts/:id/interview", async (req) =>
     svc.startInterview(ctx, idParam.parse(req.params).id, InterviewStartRequest.parse(req.body)),
   );
+  const generationStatus = () => {
+    const next = recommend(ctx);
+    return { ...generationState(ctx), next: { difficulty: next.difficulty, reason: next.reason, recent: next.recent, waiting: next.waiting } };
+  };
+  app.get("/api/generate", async () => generationStatus());
+  app.post("/api/generate", async () => {
+    startGeneration(ctx);
+    return generationStatus();
+  });
   app.get("/api/interview", async () => svc.interviewOverview(ctx));
   app.post("/api/attempts/:id/solution", async (req) =>
     svc.revealSolution(ctx, idParam.parse(req.params).id, z.object({ confirm: z.boolean() }).parse(req.body).confirm),

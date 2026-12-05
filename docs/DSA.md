@@ -84,3 +84,25 @@ Follow the rules in `.claude/skills/daily-challenge/SKILL.md`, plus:
 3. Add a `wrong/` solution for that obvious approach.
 4. Make the `explanationCheckpoint` ask for the time and memory cost.
 5. Add the `interview:` block above so it appears in interview mode and the pattern map.
+
+## Fresh problems from Claude (adaptive)
+
+The ten hand-written problems start at difficulty 2, which can feel steep. For an easier, LeetCode-style
+ladder that never runs out, press **Generate next problem** on Today or Challenges.
+
+- **How it picks the level.** It scores your last three algorithm problems: solved alone 1.0, after small
+  hints 0.75, with heavy help 0.4, solution viewed 0.1, three failed tries 0. Two or more averaging 80%+
+  step up one level; under 40% step back one; otherwise it stays and gives you a fresh idea at that level.
+  A new learner starts at level 1 (LeetCode Easy, one idea, a 5–10 line solution). The panel shows the
+  reason in plain words. The rule lives in `apps/server/src/adaptive.ts`.
+- **How it writes the problem.** The server runs your local `claude` command headless (it uses your Claude
+  Code login, so no API key) with the `dsa-challenge` skill and a brief of your results, weak skills and the
+  titles you already have, so scenarios don't repeat. It takes about a minute.
+- **How it stays trustworthy.** The new folder (`content/challenges/gen-<name>/`) goes through the same
+  gate as hand-written content: the reference solution passes, the starter fails, and every wrong solution
+  is caught. A problem that fails is moved to `data/rejected/` and never shown. If two generated problems
+  are waiting unsolved, the button asks you to solve one first.
+- **By hand.** `/dsa-challenge [difficulty] [skill]` in Claude Code does the same from the terminal, and
+  `pnpm validate:content <challenge-id>` checks a single problem in seconds.
+- **Settings.** `GENERATOR_MODEL` picks the model; `CLAUDE_BIN` points at the `claude` command if it is not
+  in `~/.local/bin` or on your PATH.
