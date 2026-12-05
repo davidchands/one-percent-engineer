@@ -254,3 +254,23 @@ export interface StepSubmitResponse {
   independence: Independence;
   attempt: StepAttemptView;
 }
+
+/** "Generate next problem": what the next one will aim for, and how the current run is going. */
+export interface GenerationStatus {
+  status: "idle" | "running" | "done" | "failed";
+  startedAt: string | null;
+  finishedAt: string | null;
+  difficulty: number | null;
+  reason: string | null;
+  progress: string | null;
+  challengeId: string | null;
+  title: string | null;
+  error: string | null;
+  /** Where the next problem would sit, from your recent results. */
+  next: {
+    difficulty: number;
+    reason: string;
+    recent: { id: string; title: string; difficulty: number; score: number; outcome: string }[];
+    waiting: { id: string; title: string; difficulty: number }[];
+  };
+}
