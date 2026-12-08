@@ -1,0 +1,87 @@
+id: gen-piggy-bank-totals
+title: Your piggy bank after each week
+type: algorithm
+difficulty: 1
+sequence: 7
+context: algorithms
+skills:
+  - dsa.prefix-sums
+  - dsa.complexity
+targetLevel: 3
+objective: Keep a running total while you go through a list.
+lesson:
+  concept: A running total is the sum so far
+  realWorldProblem: Each week you put some money in a piggy bank. After every week you want to know how much is in there in total.
+  whyItExists: You do not need to add everything up again each week. Take last week's total and add this week's money.
+  howItWorks: "Start with total = 0. Go through the list one number at a time. Add the number to total, then write down total."
+  example:
+    code: |-
+      function distanceSoFar(days) {
+        const result = [];
+        let total = 0;
+        for (const km of days) {
+          total += km;
+          result.push(total);
+        }
+        return result;
+      }
+
+      distanceSoFar([2, 5, 1]); // [2, 7, 8]
+    explanation: Day 1 adds 2, so the total is 2. Day 2 adds 5, so the total is 7. Day 3 adds 1, so the total is 8.
+  predict:
+    code: |-
+      let total = 0;
+      const out = [];
+      for (const n of [3, 3, 3]) {
+        out.push(total);
+        total += n;
+      }
+      console.log(out);
+    question: What does this print?
+    answer: "[ 0, 3, 6 ]"
+    why: The total is written down before the number is added, so every entry is one week behind.
+  commonMistake: Writing down the total before adding the current number.
+problem: |-
+  Each week you put some money in a piggy bank. You have a list of the amounts, one per week.
+
+  Write `runningTotals(amounts)` and export it from solution.js. Return a new list where each item is the total saved up to and including that week.
+requirements:
+  - The new list is as long as the old list.
+  - An empty list gives an empty list.
+  - Do not change the list you are given.
+constraints:
+  - The list has at most 1,000 numbers.
+examples:
+  - input: runningTotals([5, 10, 20])
+    output: "[5, 15, 35]"
+  - input: runningTotals([4, -3, 2])
+    output: "[4, 1, 3]"
+    note: A negative number means you took money out.
+  - input: runningTotals([])
+    output: "[]"
+edgeCasesToConsider:
+  - What should an empty list give?
+  - What if a number is negative?
+beforeCoding:
+  - For [5, 10, 20], what is the total after week 3? What did you use to work it out?
+hints:
+  - Try [5, 10, 20] by hand. To get week 2, do you need to add week 1 and week 2 again, or do you already know something?
+  - Keep one variable that holds the total so far.
+  - For each number, add it to the total first, then save the total in the new list.
+  - "Shape: const result = []; let total = 0; for (const x of amounts) { total ___; result.push(___); } return result;"
+commonMistakes:
+  - Saving the total before adding the current number, so every result is one week behind.
+  - Returning only the final total instead of a list.
+  - Changing the list you were given.
+explanationCheckpoint: After the second number of [5, 10, 20], what does your total variable hold?
+interview:
+  pattern: dsa.prefix-sums
+  timeComplexity: O(n)
+  spaceComplexity: O(n)
+rubric:
+  - criterion: Correctness
+    description: All tests pass, including the empty list and negative numbers.
+  - criterion: Complexity
+    description: States the time and memory cost and says the list is walked once.
+  - criterion: Explanation
+    description: Traces a small example and says what the total holds at each step.

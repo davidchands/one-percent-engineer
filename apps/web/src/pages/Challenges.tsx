@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { api } from "../api.ts";
+import { GeneratePanel } from "../components/Generate.tsx";
 import { Card, Difficulty, Pill, useLoad } from "../components/ui.tsx";
 import { ServerDown } from "./Today.tsx";
 
 export function ChallengesPage() {
-  const { data, error } = useLoad(api.challenges, []);
+  const [version, setVersion] = useState(0);
+  const { data, error } = useLoad(api.challenges, [version]);
   if (error) return <ServerDown error={error} />;
   if (!data) return <div className="text-muted">Loading…</div>;
 
@@ -16,6 +19,7 @@ export function ChallengesPage() {
           quality gate (<code>pnpm validate:content</code>).
         </p>
       </div>
+      <GeneratePanel onReady={() => setVersion((v) => v + 1)} />
       <Card>
         <ul className="divide-y divide-line">
           {data.map((c) => (
