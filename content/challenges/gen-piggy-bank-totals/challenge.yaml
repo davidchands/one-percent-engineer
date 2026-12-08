@@ -8,18 +8,12 @@ skills:
   - dsa.prefix-sums
   - dsa.complexity
 targetLevel: 3
-objective: Build a list of running totals in one pass, the first step of prefix sums.
+objective: Keep a running total while you go through a list.
 lesson:
-  concept: A running total carries the answer so far, so each new step needs one addition instead of starting over
-  realWorldProblem: A fitness app shows how many kilometres you have walked in total at the end of each
-    day this week. The daily distances are stored as a list, and the app has to show a total for every day.
-  whyItExists: You could add up the list from the start for every single day, but that repeats the same
-    additions again and again. If you keep the total so far in a variable, each day is just one
-    addition on top of yesterday's total. This idea is called a prefix sum, and it is the base of many
-    faster solutions later.
-  howItWorks: "Make a variable called total that starts at 0. Go through the list once. For each number,
-    add it to total, then save the new total in the result list. After the loop, the result has one
-    entry per input number. The loop runs n times, so the work is O(n)."
+  concept: A running total is the sum so far
+  realWorldProblem: Each week you put some money in a piggy bank. After every week you want to know how much is in there in total.
+  whyItExists: You do not need to add everything up again each week. Take last week's total and add this week's money.
+  howItWorks: "Start with total = 0. Go through the list one number at a time. Add the number to total, then write down total."
   example:
     code: |-
       function distanceSoFar(days) {
@@ -33,8 +27,7 @@ lesson:
       }
 
       distanceSoFar([2, 5, 1]); // [2, 7, 8]
-    explanation: Start at 0. Day one adds 2, so the total is 2. Day two adds 5, so the total is 7.
-      Day three adds 1, so the total is 8. Each total was built from the one before it.
+    explanation: Day 1 adds 2, so the total is 2. Day 2 adds 5, so the total is 7. Day 3 adds 1, so the total is 8.
   predict:
     code: |-
       let total = 0;
@@ -46,57 +39,49 @@ lesson:
       console.log(out);
     question: What does this print?
     answer: "[ 0, 3, 6 ]"
-    why: The total is saved before the number is added, so every entry is one step behind. Whether you
-      save the total before or after adding changes the answer, so check which one the problem wants.
-  commonMistake: Saving the total before adding the current number, so every entry misses the latest
-    amount and the first entry is always 0.
+    why: The total is written down before the number is added, so every entry is one week behind.
+  commonMistake: Writing down the total before adding the current number.
 problem: |-
-  You save money in a piggy bank and write down how much you add each week.
+  Each week you put some money in a piggy bank. You have a list of the amounts, one per week.
 
-  Write `runningTotals(amounts)` and export it from solution.js. `amounts` is an array of whole numbers. Return a new array of the same length where the item at position `i` is the sum of `amounts[0]` up to and including `amounts[i]`.
+  Write `runningTotals(amounts)` and export it from solution.js. Return a new list where each item is the total saved up to and including that week.
 requirements:
-  - The result has the same length as the input.
-  - Item i of the result is amounts[0] + ... + amounts[i].
+  - The new list is as long as the old list.
   - An empty list gives an empty list.
-  - Return a new array and don't change the one you are given.
+  - Do not change the list you are given.
 constraints:
-  - 0 ≤ amounts.length ≤ 1,000
-  - Each value is a whole number between -1,000 and 1,000 (a negative value means money taken out).
+  - The list has at most 1,000 numbers.
 examples:
   - input: runningTotals([5, 10, 20])
     output: "[5, 15, 35]"
   - input: runningTotals([4, -3, 2])
     output: "[4, 1, 3]"
-    note: A negative number lowers the total.
+    note: A negative number means you took money out.
   - input: runningTotals([])
     output: "[]"
 edgeCasesToConsider:
-  - An empty list?
-  - A single item?
-  - Negative numbers?
+  - What should an empty list give?
+  - What if a number is negative?
 beforeCoding:
-  - For [5, 10, 20], write down the total after week 1, week 2 and week 3. What did you use to get week 3?
-  - What single value do you need to keep as you move through the list?
+  - For [5, 10, 20], what is the total after week 3? What did you use to work it out?
 hints:
-  - Try it by hand on [5, 10, 20]. To get the second total, do you need to add up the first two numbers
-    again, or is there something you already know?
-  - Keep one variable that holds the total so far, and update it as you go through the list.
-  - For each number, first add it to the total, then save the total in the result.
+  - Try [5, 10, 20] by hand. To get week 2, do you need to add week 1 and week 2 again, or do you already know something?
+  - Keep one variable that holds the total so far.
+  - For each number, add it to the total first, then save the total in the new list.
   - "Shape: const result = []; let total = 0; for (const x of amounts) { total ___; result.push(___); } return result;"
 commonMistakes:
-  - Saving the total before adding the current number, so every result is one step behind.
+  - Saving the total before adding the current number, so every result is one week behind.
   - Returning only the final total instead of a list.
-  - Changing the input array while working.
-explanationCheckpoint: Say what your total variable holds after the second number of [5, 10, 20], and
-  how many times your loop runs for a list of n numbers.
+  - Changing the list you were given.
+explanationCheckpoint: After the second number of [5, 10, 20], what does your total variable hold?
 interview:
   pattern: dsa.prefix-sums
   timeComplexity: O(n)
   spaceComplexity: O(n)
 rubric:
   - criterion: Correctness
-    description: All tests pass, including the empty list, a single item and negative numbers.
+    description: All tests pass, including the empty list and negative numbers.
   - criterion: Complexity
-    description: States the time and memory cost correctly and explains that the list is walked once.
+    description: States the time and memory cost and says the list is walked once.
   - criterion: Explanation
-    description: Traces a small example step by step and says what the running variable holds at each step.
+    description: Traces a small example and says what the total holds at each step.

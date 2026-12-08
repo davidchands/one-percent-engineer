@@ -1,0 +1,91 @@
+id: gen-mirror-word
+title: Does this word read the same backwards?
+type: algorithm
+difficulty: 1
+sequence: 8
+context: algorithms
+skills:
+  - dsa.two-pointers
+targetLevel: 3
+objective: Compare a word from both ends at once, using two markers that move toward the middle.
+lesson:
+  concept: Two markers can start at the two ends of a list and walk toward the middle.
+  realWorldProblem: You want to check if a word, like "kayak", is spelled the same from the front and from the back.
+  whyItExists: Checking from both ends at the same time is simple. You never need to make a reversed copy.
+  howItWorks: |-
+    1. Put one marker on the first item and one on the last item.
+    2. Look at the two items.
+    3. Move the left marker right and the right marker left.
+    4. Stop when the markers meet.
+  example:
+    code: |-
+      function endPairs(nums) {
+        const sums = [];
+        let left = 0;
+        let right = nums.length - 1;
+        while (left < right) {
+          sums.push(nums[left] + nums[right]);
+          left++;
+          right--;
+        }
+        return sums;
+      }
+
+      endPairs([1, 2, 3, 4]); // [5, 5]
+    explanation: First we add 1 and 4. Then we add 2 and 3. Then the markers meet, so we stop.
+  predict:
+    code: |-
+      let left = 0;
+      let right = 3;
+      left++;
+      right--;
+      console.log(left, right);
+    question: What does this print?
+    answer: 1 2
+    why: The left marker moves up by one. The right marker moves down by one.
+  commonMistake: Going past the middle. If you compare every pair twice, the work is wasted. Stop when the markers meet.
+problem: |-
+  A word reads the same backwards if its letters match from both ends, like "level".
+
+  Write `readsSameBackwards(word)` and export it from solution.js. `word` is a string of lowercase letters. Return `true` if it reads the same backwards, and `false` if not.
+requirements:
+  - An empty word and a one-letter word both return true.
+  - Do not change the word you are given.
+constraints:
+  - The word has at most 1,000 letters.
+examples:
+  - input: readsSameBackwards("level")
+    output: "true"
+    note: l-e-v-e-l is the same from both ends.
+  - input: readsSameBackwards("hello")
+    output: "false"
+    note: The first letter h does not match the last letter o.
+  - input: readsSameBackwards("")
+    output: "true"
+    note: There is nothing to mismatch.
+edgeCasesToConsider:
+  - What should an empty word give?
+  - Does a word with an even number of letters, like "noon", work too?
+beforeCoding:
+  - For "abcba", which two letters do you compare first, and which next?
+hints:
+  - Say "level" out loud backwards. Which letters do you compare first?
+  - Compare the first letter with the last letter. Then move one step in from each side.
+  - If one pair does not match, you can answer false right away.
+  - "Shape: let left = 0; let right = word.length - 1; while (left < right) { if (word[left] !== word[___]) return false; left++; right--; } return true;"
+commonMistakes:
+  - Checking only the first and last letters, and then saying true.
+  - Saying false for a word with zero or one letter.
+  - Comparing every letter with its twin twice, instead of stopping at the middle.
+explanationCheckpoint: Say where your two markers start, and where they are when you stop.
+interview:
+  pattern: dsa.two-pointers
+  timeComplexity: O(n)
+  spaceComplexity: O(1)
+rubric:
+  - criterion: Correctness
+    description: All tests pass, including the empty word, a one-letter word, and a mismatch in the middle.
+  - criterion: Complexity
+    description: States the time and memory cost correctly, and says why no reversed copy is needed.
+  - criterion: Explanation
+    description: Traces a small word step by step and says where the two markers are at each step.

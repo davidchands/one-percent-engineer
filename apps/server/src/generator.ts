@@ -55,6 +55,7 @@ export function generationPreview(ctx: Ctx): Recommendation {
 export function buildPrompt(brief: Recommendation): string {
   return [
     "You are running headless inside the 1% Engineer repository. Read .claude/skills/dsa-challenge/SKILL.md and follow it exactly to write ONE new problem.",
+    "The learner finds problems too technical: follow the \"Plain English comes first\" rules strictly, with short, simple, everyday wording.",
     "Only create files inside content/challenges/gen-<name>/. Do not edit anything else, do not run git, do not restart anything.",
     "",
     "The learner's brief (JSON, the source of truth for difficulty and topic):",

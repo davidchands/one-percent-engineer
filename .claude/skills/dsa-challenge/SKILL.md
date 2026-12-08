@@ -24,16 +24,35 @@ brief, run `node .claude/skills/daily-challenge/scripts/progress.mjs` and judge 
 
 Write at exactly the brief's `difficulty`.
 
-## Problem style (this is what makes it LeetCode-like)
+## Plain English comes first
 
-- A **short statement**: 2–4 sentences, a small story is fine but the task is stated precisely.
-  Name the function and its parameters: "Write `containsDuplicate(nums)`".
-- **Examples** with input and output, 2–3 of them, one of which is a boundary (empty, one item, all equal).
-- **Constraints** with real sizes: "0 ≤ nums.length ≤ 100,000", "values fit in a normal number".
+The learner struggles to understand problems that sound technical. Every word they read must be
+easy. These rules override the style notes below whenever they conflict.
+
+- **The problem is 1–3 short sentences.** Say what you have, and what to return. Nothing else.
+  Pick a story from daily life (money, a shopping list, steps walked, names on a list) or none at all.
+- **No jargon in anything the learner reads** (problem, requirements, examples, hints, lesson, objective):
+  no "prefix sum", "hash map", "O(n)", "amortized", "invariant", "subarray", "traverse". Say
+  "running total", "a list of what you have seen", "how many steps", "part of the list", "go through".
+  Complexity terms are allowed only in the `interview:` block and the `rubric`.
+- **Short words, short sentences.** One idea per sentence. Under 15 words per sentence where possible.
+- **Cut everything that is not needed.** Limits: `requirements` at most 3 items, `constraints` at most
+  2, `edgeCasesToConsider` at most 2 questions, `beforeCoding` 1 question, `commonMistakes` 3.
+  Do not repeat the problem in `requirements`. If an item adds no new fact, delete it.
+- **The lesson is tiny.** Each field is 1–2 sentences. `howItWorks` is numbered plain steps. The
+  worked example uses a different, tiny problem. Do not explain why the idea is famous or useful.
+- **Examples are small.** 3–5 items at most, with the answer shown. Explain an example in one sentence.
+- **Hints are plain questions or tiny instructions**, one sentence each.
+- **Test names are plain sentences** a beginner understands ("an empty list gives an empty list").
+
+## Problem style
+
+- Name the function and its parameters: "Write `containsDuplicate(nums)`".
+- Examples with input and output, 2–3 of them, one a boundary (empty, one item, all equal).
+- Constraints give a real size ("at most 1,000 numbers").
 - Return values are plain data: numbers, booleans, strings, arrays, `null`. No classes or I/O.
 - State any tie-break rule in the problem so every hidden test is fair.
-- Use a **different scenario** from every title in the brief's `existingTitles`; a plain abstract problem
-  ("array of integers") is welcome at difficulty 1–2.
+- Use a different scenario from every title in the brief's `existingTitles`.
 
 ## Pick the topic
 
