@@ -56,6 +56,19 @@ test("leaning on hints keeps the difficulty where it is, and failing steps it do
   assert.equal(r.difficulty, 1, "three failed tries step down, never below 1");
 });
 
+test("reopening a solved problem doesn't erase its result, and solving it again makes it the most recent", async () => {
+  const ctx = fresh();
+  const ids = ["matching-prices", "first-repeated-order", "pair-for-sale", "best-week-sales"];
+  for (const id of ids) await solve(ctx, id);
+  assert.deepEqual(recommend(ctx).recent.map((p) => p.id), ids.slice(1));
+
+  svc.startAttempt(ctx, "best-week-sales");
+  assert.deepEqual(recommend(ctx).recent.map((p) => p.id), ids.slice(1), "an unfinished review changes nothing");
+
+  await solve(ctx, "matching-prices");
+  assert.deepEqual(recommend(ctx).recent.map((p) => p.id), ["pair-for-sale", "best-week-sales", "matching-prices"]);
+});
+
 test("the prompt carries the target difficulty and the learner's results", () => {
   const p = buildPrompt(recommend(fresh()));
   assert.match(p, /dsa-challenge\/SKILL\.md/);

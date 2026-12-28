@@ -48,23 +48,25 @@ export function recommend(ctx: Ctx): Recommendation {
     )
     .all() as { id: number; challenge_id: string; status: string; independence: string | null; started_at: string; ended_at: string | null; tries: number }[];
 
-  // Latest attempt per challenge, in the order the learner last touched them.
+  // Latest scorable attempt per challenge, in the order the learner last worked on them. An attempt that is
+  // still going says nothing yet, so it must not hide an earlier pass of the same problem.
   const latest = new Map<string, (typeof rows)[number]>();
-  for (const r of rows) if (isDsa(ctx, r.challenge_id)) latest.set(r.challenge_id, r);
+  for (const r of rows) {
+    if (!isDsa(ctx, r.challenge_id) || (r.status !== "passed" && r.tries < 3)) continue;
+    latest.delete(r.challenge_id); // a Map keeps a key's first position, so re-adding moves it to the end
+    latest.set(r.challenge_id, r);
+  }
 
   const scored: ScoredProblem[] = [];
   for (const r of latest.values()) {
     const ch = ctx.content.challenges.get(r.challenge_id)!;
-    let score: number | null = null;
-    let outcome = "";
+    let score = 0;
+    let outcome = `${r.tries} failed tries, not solved`;
     if (r.status === "passed") {
       score = { independent: 1, hinted: 0.75, assisted: 0.4, solution_viewed: 0.1 }[r.independence ?? "assisted"] ?? 0.4;
       outcome = r.independence === "independent" ? "solved alone" : `solved (${r.independence ?? "with help"})`;
-    } else if (r.tries >= 3) {
-      score = 0;
-      outcome = `${r.tries} failed tries, not solved`;
     }
-    if (score !== null) scored.push({ id: ch.meta.id, title: ch.meta.title, difficulty: ch.meta.difficulty, score, outcome });
+    scored.push({ id: ch.meta.id, title: ch.meta.title, difficulty: ch.meta.difficulty, score, outcome });
   }
   const recent = scored.slice(-3);
 
