@@ -6,10 +6,15 @@ import { join, resolve } from "node:path";
 import { openDb } from "./db.ts";
 import { CONTENT_DIR, loadContent } from "./content.ts";
 import * as svc from "./services.ts";
-import { recommend } from "./adaptive.ts";
+import { GENERATED_PREFIX, recommend } from "./adaptive.ts";
 import { buildPrompt, generationState, startGeneration, type ClaudeRunner } from "./generator.ts";
 
-const fresh = (): svc.Ctx => ({ db: openDb(":memory:"), content: loadContent() });
+/** Leaves out generated problems already in content/: they count as "waiting", so they'd block the generator. */
+const fresh = (): svc.Ctx => {
+  const content = loadContent();
+  for (const id of [...content.challenges.keys()]) if (id.startsWith(GENERATED_PREFIX)) content.challenges.delete(id);
+  return { db: openDb(":memory:"), content };
+};
 const explanation = "I walked the list once and used a Map to remember what I had seen already.";
 
 async function solve(ctx: svc.Ctx, id: string, hints = 0) {
@@ -116,12 +121,12 @@ test("it refuses to pile up unsolved problems", async () => {
   cleanup();
   try {
     const ctx = fresh();
-    // Generated problems already on disk count too, so keep adding until two are waiting.
+    // Each reload also picks up generated problems already on disk, so keep adding until at least two are waiting.
     for (let i = 0; recommend(ctx).waiting.length < 2; i++) {
       startGeneration(ctx, fakeClaude(`gen-test-${i}`));
       assert.equal((await finished(ctx)).status, "done");
     }
-    assert.throws(() => startGeneration(ctx, fakeClaude("gen-test-extra")), /already have 2 generated problems waiting/);
+    assert.throws(() => startGeneration(ctx, fakeClaude("gen-test-extra")), /already have \d+ generated problems waiting/);
   } finally {
     cleanup();
   }
