@@ -61,6 +61,22 @@ test("submitting twice at once records the pass, and its evidence, only once", a
   assert.equal(svc.allEvidence(ctx).length, ch.meta.skills.length);
 });
 
+test("passing stops a thinking timer that was left running", async () => {
+  let clock = new Date("2026-03-01T10:00:00Z");
+  const ctx: svc.Ctx = { db: openDb(":memory:"), content, now: () => clock };
+  const ch = content.challenges.get("printing-cost")!;
+  const a = svc.startAttempt(ctx, ch.meta.id);
+  const thinking = () => svc.getAttempt(ctx, a.id).metrics.find((m) => m.key === "thinking")!;
+  svc.recordEvent(ctx, a.id, { kind: "timer_start", provenance: "manual", payload: {} });
+  assert.equal(thinking().runningSince, "2026-03-01T10:00:00.000Z");
+
+  clock = new Date("2026-03-01T10:05:00Z");
+  await svc.submit(ctx, a.id, { code: ch.solution, explanation: "I applied the allowance first, then the price per page.", usedOutsideHelp: false });
+  clock = new Date("2026-03-02T10:00:00Z");
+  assert.equal(thinking().runningSince, null);
+  assert.equal(thinking().valueMs, 5 * 60_000);
+});
+
 test("the sandbox kills infinite loops", async () => {
   const ctx = fresh();
   const a = svc.startAttempt(ctx, "printing-cost");

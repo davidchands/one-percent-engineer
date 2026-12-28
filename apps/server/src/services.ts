@@ -519,6 +519,11 @@ function attemptMetrics(row: AttemptRow, evs: ReturnType<typeof events>, at: Dat
       timerStartedAt = null;
     }
   }
+  // Finishing the attempt stops a timer that was left running.
+  if (row.ended_at && timerStartedAt !== null) {
+    thinkingMs += end - timerStartedAt;
+    timerStartedAt = null;
+  }
   // valueMs = completed intervals only; clients add (now − runningSince) for a live display.
   const timerRunningSince = timerStartedAt ? new Date(timerStartedAt).toISOString() : null;
 
