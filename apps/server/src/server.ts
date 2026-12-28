@@ -30,6 +30,9 @@ export function buildApp(ctx: svc.Ctx) {
     if (err instanceof ZodError) {
       return reply.status(400).send({ error: err.issues.map((i) => `${i.path.join(".") || "body"}: ${i.message}`).join("; ") });
     }
+    // Fastify's own complaints about a request: malformed JSON, body too large, unsupported content type.
+    const { statusCode, message } = err as { statusCode?: number; message: string };
+    if (statusCode && statusCode >= 400 && statusCode < 500) return reply.status(statusCode).send({ error: message });
     app.log.error(err);
     return reply.status(500).send({ error: "Internal error. Check the server log." });
   });
