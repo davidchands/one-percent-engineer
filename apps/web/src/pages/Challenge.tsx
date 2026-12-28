@@ -356,9 +356,9 @@ function Workspace({
     }
   };
 
-  // Tab inserts two spaces instead of leaving the editor.
+  // Tab inserts two spaces instead of leaving the editor. Shift+Tab still leaves, so keyboard users aren't trapped.
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key !== "Tab") return;
+    if (e.key !== "Tab" || e.shiftKey) return;
     e.preventDefault();
     const el = e.currentTarget;
     const { selectionStart: s, selectionEnd: end } = el;
