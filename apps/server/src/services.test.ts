@@ -50,6 +50,17 @@ test("full loop: start → hint → run → failing submit → passing submit �
   await assert.rejects(() => svc.runPublicTests(ctx, attempt.id, ch.solution), /already passed/);
 });
 
+test("submitting twice at once records the pass, and its evidence, only once", async () => {
+  const ctx = fresh();
+  const ch = content.challenges.get("printing-cost")!;
+  const a = svc.startAttempt(ctx, ch.meta.id);
+  const req = { code: ch.solution, explanation: "I applied the allowance first, then the price per page.", usedOutsideHelp: false };
+  const results = await Promise.allSettled([svc.submit(ctx, a.id, req), svc.submit(ctx, a.id, req)]);
+  assert.deepEqual(results.map((r) => r.status).sort(), ["fulfilled", "rejected"]);
+  assert.match(String((results.find((r) => r.status === "rejected") as PromiseRejectedResult).reason), /already passed/);
+  assert.equal(svc.allEvidence(ctx).length, ch.meta.skills.length);
+});
+
 test("the sandbox kills infinite loops", async () => {
   const ctx = fresh();
   const a = svc.startAttempt(ctx, "printing-cost");

@@ -100,6 +100,23 @@ test("full loop: decide → start step → hint → failing check → pass with 
   }
 });
 
+test("submitting a step twice at once records the pass, and its evidence, only once", async () => {
+  const ctx = fresh();
+  try {
+    const { folder } = projects.startProject(ctx, "reading-list");
+    projects.decide(ctx, "reading-list", "server-framework", { optionId: "node-http", reason, weights: {} });
+    const attempt = projects.startStepAttempt(ctx, "reading-list", "first-route");
+    cpSync(step.references.get("node-http")!, folder!, { recursive: true });
+    const req = { explanation: "x".repeat(40), usedOutsideHelp: false };
+    const results = await Promise.allSettled([projects.submitStep(ctx, attempt.id, req), projects.submitStep(ctx, attempt.id, req)]);
+    assert.deepEqual(results.map((r) => r.status).sort(), ["fulfilled", "rejected"]);
+    const { n } = ctx.db.prepare("SELECT COUNT(*) AS n FROM evidence").get() as { n: number };
+    assert.equal(n, step.meta.skills.length);
+  } finally {
+    ctx.cleanup();
+  }
+});
+
 test("changing your mind keeps the history and marks steps built on the old choice for redoing", async () => {
   const ctx = fresh();
   try {

@@ -494,6 +494,7 @@ export async function submitStep(ctx: Ctx, attemptId: number, req: StepSubmitReq
   requireOpen(row);
   const { step, project } = attemptContext(ctx, row);
   const results = await check(ctx, row);
+  requireOpen(getAttemptRow(ctx, attemptId)); // another submission may have passed while these checks ran
   const allPassed = results.failed === 0 && results.passed > 0;
 
   const evs = eventsOf(ctx, attemptId);

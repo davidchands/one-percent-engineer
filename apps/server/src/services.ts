@@ -612,6 +612,7 @@ export async function submit(ctx: Ctx, attemptId: number, req: SubmitRequest) {
   requireOpen(row);
   const ch = getChallenge(ctx, row.challenge_id);
   const results = await runTests(req.code, { publicTests: ch.publicTests, hiddenTests: ch.hiddenTests });
+  requireOpen(getAttemptRow(ctx, attemptId)); // another submission may have passed while these tests ran
   const allPassed = results.failed === 0 && results.passed > 0;
 
   const evs = events(ctx, attemptId);
