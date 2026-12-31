@@ -97,6 +97,7 @@ function Editor({ id, attemptId = null, initialTitle = "" }: { id?: number; atte
   const [linkedAttempt, setLinkedAttempt] = useState<number | null>(attemptId);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -112,6 +113,7 @@ function Editor({ id, attemptId = null, initialTitle = "" }: { id?: number; atte
   }, [id]);
 
   const save = async () => {
+    setSaving(true);
     setError(null);
     const body = {
       title: title.trim(),
@@ -125,6 +127,8 @@ function Editor({ id, attemptId = null, initialTitle = "" }: { id?: number; atte
       if (!id) go(`/journal/${entry.id}`);
     } catch (e) {
       setError((e as Error).message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -168,8 +172,8 @@ function Editor({ id, attemptId = null, initialTitle = "" }: { id?: number; atte
       </Card>
       <ErrorNote error={error} />
       <div className="flex items-center gap-3">
-        <Button variant="primary" onClick={save} disabled={!title.trim()}>
-          Save entry
+        <Button variant="primary" onClick={save} disabled={saving || !title.trim()}>
+          {saving ? "Saving…" : "Save entry"}
         </Button>
         {saved && <span className="text-sm text-muted">Saved at {saved}</span>}
       </div>
