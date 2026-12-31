@@ -77,7 +77,7 @@ export function Provenance({ p }: { p: "observed" | "manual" | "inferred" }) {
 
 export function Difficulty({ n }: { n: number }) {
   return (
-    <span className="inline-flex gap-0.5" title={`Difficulty ${n}/5`}>
+    <span className="inline-flex gap-0.5" role="img" aria-label={`Difficulty ${n} out of 5`} title={`Difficulty ${n}/5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <span key={i} className={cx("h-1.5 w-3 rounded-full", i <= n ? "bg-accent" : "bg-line")} />
       ))}
