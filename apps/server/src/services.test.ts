@@ -249,7 +249,8 @@ test("the pattern map counts how often you name each technique correctly", () =>
 
   const o = svc.interviewOverview(ctx);
   const two = o.patterns.find((p) => p.skillId === "dsa.two-pointers")!;
-  assert.deepEqual([two.problems, two.plans, two.patternRight, two.timeRight, two.spaceRight], [1, 1, 0, 1, 0]);
+  const twoPointerProblems = [...content.challenges.values()].filter((c) => c.meta.interview?.pattern === "dsa.two-pointers").length;
+  assert.deepEqual([two.problems, two.plans, two.patternRight, two.timeRight, two.spaceRight], [twoPointerProblems, 1, 0, 1, 0]);
   const window = o.patterns.find((p) => p.skillId === "dsa.sliding-window")!;
   assert.deepEqual([window.plans, window.patternRight, window.spaceRight], [1, 1, 1]);
   assert.equal(o.weakestPatterns[0]?.skillId, "dsa.two-pointers");

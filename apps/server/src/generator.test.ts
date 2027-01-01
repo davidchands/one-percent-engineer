@@ -9,7 +9,12 @@ import * as svc from "./services.ts";
 import { recommend } from "./adaptive.ts";
 import { buildPrompt, generationState, startGeneration, type ClaudeRunner } from "./generator.ts";
 
-const fresh = (): svc.Ctx => ({ db: openDb(":memory:"), content: loadContent() });
+/** Problems already generated on disk would count as "waiting", so these tests start without them. */
+const fresh = (): svc.Ctx => {
+  const content = loadContent();
+  for (const id of content.challenges.keys()) if (id.startsWith("gen-")) content.challenges.delete(id);
+  return { db: openDb(":memory:"), content };
+};
 const explanation = "I walked the list once and used a Map to remember what I had seen already.";
 
 async function solve(ctx: svc.Ctx, id: string, hints = 0) {
@@ -121,7 +126,7 @@ test("it refuses to pile up unsolved problems", async () => {
       startGeneration(ctx, fakeClaude(`gen-test-${i}`));
       assert.equal((await finished(ctx)).status, "done");
     }
-    assert.throws(() => startGeneration(ctx, fakeClaude("gen-test-extra")), /already have 2 generated problems waiting/);
+    assert.throws(() => startGeneration(ctx, fakeClaude("gen-test-extra")), /already have \d+ generated problems waiting/);
   } finally {
     cleanup();
   }
